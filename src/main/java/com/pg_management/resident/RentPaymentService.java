@@ -63,7 +63,8 @@ public class RentPaymentService {
 							rent,
 							collected,
 							remaining,
-							resident.joiningDate());
+							resident.joiningDate(),
+							resident.hasPhoto());
 				})
 				.toList();
 		for (MonthlyRentPaymentResponse.ResidentPayment payment : monthlyPayments) {

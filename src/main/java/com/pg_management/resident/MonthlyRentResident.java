@@ -10,5 +10,17 @@ public record MonthlyRentResident(
 		Integer sharing,
 		String mobileNumber,
 		BigDecimal rent,
-		LocalDate joiningDate) {
+		LocalDate joiningDate,
+		boolean hasPhoto) {
+
+	public MonthlyRentResident(
+			Long residentId,
+			String name,
+			String roomNumber,
+			Integer sharing,
+			String mobileNumber,
+			BigDecimal rent,
+			LocalDate joiningDate) {
+		this(residentId, name, roomNumber, sharing, mobileNumber, rent, joiningDate, false);
+	}
 }

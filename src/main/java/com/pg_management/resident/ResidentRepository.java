@@ -64,7 +64,8 @@ public interface ResidentRepository extends JpaRepository<Resident, Long> {
 	@Query("""
 			select new com.pg_management.resident.MonthlyRentResident(
 				resident.id, resident.name, resident.roomNumber, resident.sharing,
-				resident.mobileNumber, resident.rent, resident.joiningDate)
+				resident.mobileNumber, resident.rent, resident.joiningDate,
+				case when resident.photoStorageKey is not null then true else false end)
 			from Resident resident
 			where resident.owner.id = :ownerId
 			  and resident.joiningDate <= :monthEnd

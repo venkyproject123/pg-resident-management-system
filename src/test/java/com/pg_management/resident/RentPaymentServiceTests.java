@@ -1,6 +1,7 @@
 package com.pg_management.resident;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.mock;
@@ -110,7 +111,7 @@ class RentPaymentServiceTests {
 				4L, month.atDay(1), today, ResidentStatus.VACATED))
 				.thenReturn(List.of(
 						new MonthlyRentResident(8L, "Resident One", "101", 2, "+919876543210",
-								new BigDecimal("12000.00"), residentOne.getJoiningDate()),
+								new BigDecimal("12000.00"), residentOne.getJoiningDate(), true),
 						new MonthlyRentResident(9L, "Resident Two", "102", 3, "+919876543211",
 								new BigDecimal("5000.00"), residentTwo.getJoiningDate())));
 		when(rentPaymentRepository.findAmountsByOwnerAndPeriod(4L, month.getYear(), month.getMonthValue()))
@@ -127,5 +128,6 @@ class RentPaymentServiceTests {
 		assertEquals(List.of(8L, 9L), report.residents().stream()
 				.map(MonthlyRentPaymentResponse.ResidentPayment::residentId).toList());
 		assertEquals(new BigDecimal("4000.00"), report.residents().get(0).remaining());
+		assertTrue(report.residents().get(0).hasPhoto());
 	}
 }

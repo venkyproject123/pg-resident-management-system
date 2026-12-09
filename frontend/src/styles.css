@@ -533,6 +533,18 @@ td { font-size: 13px; }
   .resident-cell strong { font-size: 16px; }
   .resident-cell small { display: none; }
   .avatar { flex-basis: 42px; width: 42px; height: 42px; }
+  #monthly-payments .table-wrap { padding: 0; border: 0; }
+  #monthly-payments tbody { gap: 9px; }
+  #monthly-payments tbody tr { padding: 12px; border-color: #e4eae6; border-radius: 12px; box-shadow: 0 2px 8px #173b2808; }
+  #monthly-payments td:not(:first-child) { display: none; }
+  #monthly-payments td:first-child { padding: 0; border: 0; background: transparent; }
+  #monthly-payments .pending-payment-resident { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; }
+  #monthly-payments .pending-resident-link { min-width: 0; gap: 10px; }
+  #monthly-payments .pending-payment-identity strong { font-size: 14px; }
+  #monthly-payments .pending-payment-identity small { font-size: 11px; }
+  #monthly-payments .pending-payment-mobile-summary { display: flex; min-width: 0; grid-column: 1; flex-wrap: wrap; gap: 4px 10px; margin-left: 52px; color: #78857c; font-size: 11px; }
+  #monthly-payments .pending-payment-mobile-summary span:last-child { color: #344a3b; font-weight: 650; }
+  #monthly-payments .pending-payment-mobile-action { display: inline-flex; min-height: 34px; grid-column: 2; grid-row: 1 / span 2; align-items: center; justify-content: center; padding: 0 10px; font-size: 11px; white-space: nowrap; }
   .mobile-resident-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; margin: 10px 0 0 53px; color: #64736a; font-size: 14px; line-height: 1.45; }
   .mobile-resident-summary span:first-child { color: #344a3b; font-weight: 600; }
   .mobile-resident-details { display: block; margin: 12px 0 0 53px; border-top: 1px solid #e8eee8; }
@@ -951,6 +963,9 @@ td { font-size: 13px; }
 .resident-list-identity small { color: #89958c; font-size: 10px; }
 .resident-list-open { margin-left: auto; color: var(--green); font-size: 10px; font-weight: 700; white-space: nowrap; }
 .pending-resident-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   padding: 3px 0;
   border: 0;
   background: transparent;
@@ -959,6 +974,11 @@ td { font-size: 13px; }
   text-align: left;
 }
 .pending-resident-link:hover { color: var(--green); text-decoration: underline; }
+.pending-payment-avatar { flex: 0 0 42px; width: 42px; height: 42px; }
+.pending-payment-identity { display: grid; min-width: 0; gap: 3px; }
+.pending-payment-identity strong { overflow: hidden; color: #354239; text-overflow: ellipsis; white-space: nowrap; }
+.pending-payment-identity small { color: #89958c; font-size: 11px; font-weight: 400; }
+.pending-payment-mobile-summary, .pending-payment-mobile-action { display: none; }
 
 .resident-drawer-backdrop {
   position: fixed;

@@ -58,8 +58,9 @@ function SecretInput(props) {
 
 function ResidentAvatar({ resident, credentials, className = "avatar" }) {
   const [photoUrl, setPhotoUrl] = useState("");
+  const photoAvailable = Boolean(resident?.hasPhoto || resident?.photoAvailable);
   useEffect(() => {
-    if (!resident?.photoAvailable || !credentials) {
+    if (!photoAvailable || !credentials) {
       setPhotoUrl("");
       return undefined;
     }
@@ -80,7 +81,7 @@ function ResidentAvatar({ resident, credentials, className = "avatar" }) {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [resident?.id, resident?.photoAvailable, credentials]);
+  }, [resident?.id, photoAvailable, credentials]);
   return photoUrl
     ? <img className={className} src={photoUrl} alt={`${resident.name} profile`} />
     : <span className={className} aria-label={`${resident.name} profile`}>{resident.name.trim().charAt(0).toUpperCase()}</span>;
@@ -2247,15 +2248,42 @@ function App() {
                     {visiblePendingPayments.map((payment) => (
                       <tr key={payment.residentId}>
                         <td data-label="Resident">
-                          <button type="button" className="pending-resident-link" onClick={() => openResidentDetails({
-                            id: payment.residentId,
-                            name: payment.residentName,
-                            roomNumber: payment.roomNumber,
-                            sharing: payment.sharing,
-                            rent: payment.rent,
-                            joiningDate: payment.joiningDate,
-                            mobileNumber: payment.mobileNumber
-                          })}>{payment.residentName}</button>
+                          <div className="pending-payment-resident">
+                            <button type="button" className="pending-resident-link" onClick={() => openResidentDetails({
+                              id: payment.residentId,
+                              name: payment.residentName,
+                              roomNumber: payment.roomNumber,
+                              sharing: payment.sharing,
+                              rent: payment.rent,
+                              joiningDate: payment.joiningDate,
+                              mobileNumber: payment.mobileNumber,
+                              hasPhoto: payment.hasPhoto
+                            })}>
+                              <ResidentAvatar resident={{
+                                id: payment.residentId,
+                                name: payment.residentName,
+                                hasPhoto: payment.hasPhoto
+                              }} credentials={credentials} className="avatar pending-payment-avatar" />
+                              <span className="pending-payment-identity">
+                                <strong>{payment.residentName}</strong>
+                                <small>{payment.mobileNumber || "Mobile not added"}</small>
+                              </span>
+                            </button>
+                            <div className="pending-payment-mobile-summary">
+                              <span>Room {payment.roomNumber}{payment.sharing ? ` · ${sharingLabel(payment.sharing)}` : ""}</span>
+                              <span>Due {formatCurrency(payment.remaining)}</span>
+                            </div>
+                            <button type="button" className="button button-primary pending-payment-mobile-action" disabled={loading} onClick={() => {
+                              const [year, month] = selectedPaymentPeriod.split("-").map(Number);
+                              openRentPayments({
+                                id: payment.residentId,
+                                name: payment.residentName,
+                                roomNumber: payment.roomNumber,
+                                rent: payment.rent,
+                                joiningDate: payment.joiningDate
+                              }, year, month, true);
+                            }}>{payment.collected > 0 ? "Update payment" : "Record payment"}</button>
+                          </div>
                         </td>
                         <td data-label="Room / sharing"><span className="room-tag">Room {payment.roomNumber} · {payment.sharing ? sharingLabel(payment.sharing) : "sharing not set"}</span></td>
                         <td data-label="Mobile">{payment.mobileNumber || "—"}</td>

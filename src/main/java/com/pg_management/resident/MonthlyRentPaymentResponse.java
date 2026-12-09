@@ -20,7 +20,8 @@ public record MonthlyRentPaymentResponse(
 			BigDecimal rent,
 			BigDecimal collected,
 			BigDecimal remaining,
-			java.time.LocalDate joiningDate) {
+			java.time.LocalDate joiningDate,
+			boolean hasPhoto) {
 
 		public ResidentPayment(
 				Long residentId,
@@ -31,7 +32,20 @@ public record MonthlyRentPaymentResponse(
 				BigDecimal rent,
 				BigDecimal collected,
 				BigDecimal remaining) {
-			this(residentId, residentName, roomNumber, sharing, mobileNumber, rent, collected, remaining, null);
+			this(residentId, residentName, roomNumber, sharing, mobileNumber, rent, collected, remaining, null, false);
+		}
+
+		public ResidentPayment(
+				Long residentId,
+				String residentName,
+				String roomNumber,
+				Integer sharing,
+				String mobileNumber,
+				BigDecimal rent,
+				BigDecimal collected,
+				BigDecimal remaining,
+				java.time.LocalDate joiningDate) {
+			this(residentId, residentName, roomNumber, sharing, mobileNumber, rent, collected, remaining, joiningDate, false);
 		}
 	}
 }
