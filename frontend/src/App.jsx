@@ -1341,29 +1341,32 @@ function App() {
       }
       residentDetailsSaved = true;
 
-      for (const [type, file] of [["photo", photoFile], ["identity-proof", identityProofFile]]) {
-        if (!file) continue;
-        failedStep = type === "photo" ? "uploading the resident photo" : "uploading the identity proof";
-        if (file.size > 5 * 1024 * 1024) {
-          throw new Error("Choose files smaller than 5 MB.");
-        }
+      const uploads = [
+        ["photo", photoFile],
+        ["identity-proof", identityProofFile]
+      ].filter(([, file]) => file);
+      failedStep = uploads.length === 2
+        ? "uploading the resident photo or identity proof"
+        : uploads[0]?.[0] === "photo"
+          ? "uploading the resident photo"
+          : "uploading the identity proof";
+      await Promise.all(uploads.map(([type, file]) => {
         const body = new FormData();
         body.append("file", file);
-        await request(`${RESIDENTS_API}/${residentId}/${type}`, credentials, {
+        return request(`${RESIDENTS_API}/${residentId}/${type}`, credentials, {
           method: "POST",
           body
         });
-        if (type === "photo") {
-          setPhotoFile(null);
-          if (photoInput.current) photoInput.current.value = "";
-        } else {
-          setIdentityProofFile(null);
-          if (identityProofInput.current) identityProofInput.current.value = "";
-        }
+      }));
+      if (photoFile) {
+        setPhotoFile(null);
+        if (photoInput.current) photoInput.current.value = "";
+      }
+      if (identityProofFile) {
+        setIdentityProofFile(null);
+        if (identityProofInput.current) identityProofInput.current.value = "";
       }
 
-      failedStep = "refreshing the resident list";
-      await refreshOwnerData(credentials);
       setNotice(
         creatingResident
           ? uploadingFiles
@@ -1379,18 +1382,15 @@ function App() {
       setPhotoFile(null);
       setIdentityProofFile(null);
       setDocumentPreview(null);
+      refreshOwnerData(credentials).catch((refreshError) => {
+        setError(`Resident details were saved, but the latest resident list could not be loaded: ${refreshError.message}`);
+      });
     } catch (requestError) {
       if (residentDetailsSaved) {
-        let refreshError = null;
-        try {
-          await refreshOwnerData(credentials);
-        } catch (followUpError) {
-          refreshError = followUpError;
-        }
-        const message = failedStep === "refreshing the resident list"
-          ? `Resident details and uploaded files were saved, but refreshing the resident list failed: ${requestError.message}`
-          : `Resident details were saved, but ${failedStep} failed: ${requestError.message}`;
-        setError(refreshError ? `${message} The resident list could not be refreshed: ${refreshError.message}` : message);
+        setError(`Resident details were saved, but ${failedStep} failed: ${requestError.message}`);
+        refreshOwnerData(credentials).catch((refreshError) => {
+          setError((currentError) => `${currentError} The resident list could not be refreshed: ${refreshError.message}`);
+        });
       } else {
         setError(requestError.message);
       }
