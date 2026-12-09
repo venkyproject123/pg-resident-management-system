@@ -361,6 +361,9 @@ function App() {
   const [formOpen, setFormOpen] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    setError("");
+  }, [authMode]);
   const [loading, setLoading] = useState(false);
   const [authRestoring, setAuthRestoring] = useState(Boolean(savedSession));
   const [photoFile, setPhotoFile] = useState(null);
@@ -1860,6 +1863,14 @@ function App() {
   const monthlyPaymentsOpen = dashboardView === "PAYMENTS";
   const emptyBedsOpen = dashboardView === "BEDS";
   const ownerWorkspaceOpen = dashboardView === "OVERVIEW";
+  const occupiedBedPercent = dashboardSummary?.totalBeds
+    ? Math.min(100, Math.round((dashboardSummary.occupiedBeds / dashboardSummary.totalBeds) * 100))
+    : 0;
+  const rentCollectionTotal = Number(dashboardSummary?.monthlyRentCollection || 0)
+    + Number(dashboardSummary?.pendingRentAmount || 0);
+  const rentCollectionPercent = rentCollectionTotal > 0
+    ? Math.min(100, Math.round((Number(dashboardSummary?.monthlyRentCollection || 0) / rentCollectionTotal) * 100))
+    : 0;
   const residentForm = formOpen && (
     <div className={editingId === null ? "resident-form-inline" : "dialog-backdrop"}>
       <section
@@ -1964,7 +1975,7 @@ function App() {
     </div>
   );
   return (
-    <main className="dashboard">
+    <main className="dashboard owner-dashboard">
       <header className="topbar owner-topbar">
         <div className="brand" aria-label="Haven">
           <span className="brand-mark">H</span>
@@ -2064,6 +2075,28 @@ function App() {
           <article className="stat-card stat-card-static">
             <span className="stat-icon icon-active">₹</span>
             <div><p className="stat-label">Collection for {currentMonthName}</p><strong>{formatCurrency(dashboardSummary.monthlyRentCollection)}</strong></div>
+          </article>
+        </section>}
+        {ownerWorkspaceOpen && dashboardSummary && <section className="dashboard-insights-grid" aria-label="Property insights">
+          <article className="dashboard-insight-card">
+            <div className="dashboard-insight-heading">
+              <div><p className="eyebrow">CAPACITY</p><h2>Bed occupancy</h2></div>
+              <strong>{occupiedBedPercent}%</strong>
+            </div>
+            <div className="dashboard-progress" role="progressbar" aria-label="Bed occupancy" aria-valuemin="0" aria-valuemax="100" aria-valuenow={occupiedBedPercent}>
+              <span className="dashboard-progress-occupancy" style={{ width: `${occupiedBedPercent}%` }} />
+            </div>
+            <p><strong>{dashboardSummary.occupiedBeds}</strong> occupied of <strong>{dashboardSummary.totalBeds}</strong> total beds</p>
+          </article>
+          <article className="dashboard-insight-card">
+            <div className="dashboard-insight-heading">
+              <div><p className="eyebrow">RENT OVERVIEW</p><h2>{currentMonthName} collection</h2></div>
+              <strong>{rentCollectionPercent}%</strong>
+            </div>
+            <div className="dashboard-progress" role="progressbar" aria-label={`${currentMonthName} rent collected`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={rentCollectionPercent}>
+              <span className="dashboard-progress-collection" style={{ width: `${rentCollectionPercent}%` }} />
+            </div>
+            <p><strong>{formatCurrency(dashboardSummary.monthlyRentCollection)}</strong> collected · <strong>{formatCurrency(dashboardSummary.pendingRentAmount)}</strong> pending</p>
           </article>
         </section>}
 
