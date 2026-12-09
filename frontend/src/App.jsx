@@ -2569,7 +2569,7 @@ function App() {
               <div className="rent-year-selector">
                 <button className="button button-light" disabled={loading || rentPaymentYear <= Number(rentPaymentResident.joiningDate.slice(0, 4))} onClick={() => openRentPayments(rentPaymentResident, rentPaymentYear - 1, null, dashboardView === "RECORD_PAYMENT")}>Previous year</button>
                 <strong>{rentPaymentYear}</strong>
-                <button className="button button-light" disabled={loading || rentPaymentYear >= new Date().getFullYear()} onClick={() => openRentPayments(rentPaymentResident, rentPaymentYear + 1, null, dashboardView === "RECORD_PAYMENT")}>Next year</button>
+                <button className="button button-light" disabled={loading || rentPaymentYear >= new Date().getFullYear() + 1} onClick={() => openRentPayments(rentPaymentResident, rentPaymentYear + 1, null, dashboardView === "RECORD_PAYMENT")}>Next year</button>
               </div>
               <p className="rent-history-start">Rent history starts from {new Date(`${rentPaymentResident.joiningDate}T00:00:00`).toLocaleString("en", { month: "long", year: "numeric" })}, the resident’s joining month.</p>
               <div className="rent-month-grid">
