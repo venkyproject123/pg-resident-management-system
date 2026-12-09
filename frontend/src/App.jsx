@@ -435,25 +435,50 @@ function App() {
   useEffect(() => {
     if (!credentials) return undefined;
 
-    const keepDashboardOpen = () => {
-      setDashboardView("OVERVIEW");
+    const currentDashboardView = () => {
+      try {
+        const savedView = sessionStorage.getItem("haven-dashboard-view");
+        return ["OVERVIEW", "TENANTS", "BEDS", "PAYMENTS"].includes(savedView) ? savedView : "OVERVIEW";
+      } catch {
+        return "OVERVIEW";
+      }
+    };
+    const keepDashboardOpen = (event) => {
+      if (event.state?.havenDashboard) {
+        const view = event.state.dashboardView;
+        if (["OVERVIEW", "TENANTS", "BEDS", "PAYMENTS", "RECORD_PAYMENT"].includes(view)) {
+          setDashboardView(view);
+        }
+      } else {
+        window.history.pushState(
+          { havenDashboard: true, dashboardView: currentDashboardView() },
+          "",
+          window.location.href
+        );
+      }
       setFormOpen(false);
       setForm(emptyForm);
       setEditingId(null);
       setPhotoFile(null);
       setIdentityProofFile(null);
-      setRentPaymentResident(null);
+      setRentPaymentResident(
+        event.state?.havenDashboard && event.state.dashboardView === "RECORD_PAYMENT"
+          ? event.state.paymentResident || null
+          : null
+      );
       setPaymentDraft(null);
       setResidentDetails(null);
       setViewerResident(null);
       setDocumentPreview(null);
       setDocumentError("");
       setError("");
-      window.history.pushState({ havenDashboard: true }, "", window.location.href);
     };
 
-    window.history.pushState({ havenDashboard: true }, "", window.location.href);
-    window.history.pushState({ havenDashboard: true }, "", window.location.href);
+    window.history.pushState(
+      { havenDashboard: true, dashboardView: currentDashboardView() },
+      "",
+      window.location.href
+    );
     window.addEventListener("popstate", keepDashboardOpen);
     return () => window.removeEventListener("popstate", keepDashboardOpen);
   }, [credentials]);
@@ -1199,7 +1224,7 @@ function App() {
   }
 
   function showResidentsByStatus(status) {
-    setDashboardView("TENANTS");
+    navigateDashboard("TENANTS");
     setRentPaymentResident(null);
     setPaymentDraft(null);
     setSelectedStatus(status);
@@ -1210,7 +1235,7 @@ function App() {
   }
 
   function showMonthlyPayments() {
-    setDashboardView("PAYMENTS");
+    navigateDashboard("PAYMENTS");
     setRentPaymentResident(null);
     setPaymentDraft(null);
     setSearchText("");
@@ -1219,7 +1244,7 @@ function App() {
   }
 
   function startCreate() {
-    setDashboardView("TENANTS");
+    navigateDashboard("TENANTS");
     setRentPaymentResident(null);
     setPaymentDraft(null);
     setEditingId(null);
@@ -1252,6 +1277,18 @@ function App() {
     setDocumentPreview(null);
     setDocumentError("");
     setError("");
+  }
+
+  function navigateDashboard(view, replaceHistory = false, historyData = {}) {
+    if (view !== dashboardView || replaceHistory) {
+      const updateHistory = replaceHistory ? "replaceState" : "pushState";
+      window.history[updateHistory](
+        { havenDashboard: true, dashboardView: view, ...historyData },
+        "",
+        window.location.href
+      );
+    }
+    setDashboardView(view);
   }
 
   async function handleSave(event) {
@@ -1404,7 +1441,8 @@ function App() {
     const joiningYear = Number(resident.joiningDate.slice(0, 4));
     const requestedYear = year ?? Math.max(new Date().getFullYear(), joiningYear);
     setResidentDetails(null);
-    setDashboardView(fullPage ? "RECORD_PAYMENT" : "PAYMENTS");
+    if (fullPage) navigateDashboard("RECORD_PAYMENT", false, { paymentResident: resident });
+    else navigateDashboard("PAYMENTS");
     setRentPaymentResident(null);
     setPaymentDraft(null);
     setLoading(true);
@@ -1431,7 +1469,7 @@ function App() {
         setPaymentDraft(null);
       }
     } catch (requestError) {
-      if (fullPage) setDashboardView("PAYMENTS");
+      if (fullPage) navigateDashboard("PAYMENTS", true);
       setError(requestError.message);
     } finally {
       setLoading(false);
@@ -2001,7 +2039,7 @@ function App() {
         <nav className="dashboard-nav" aria-label="Property sections">
           <button type="button" className={dashboardView === "OVERVIEW" ? "active" : ""} aria-current={dashboardView === "OVERVIEW" ? "page" : undefined} onClick={() => {
             if (formOpen) closeForm();
-            setDashboardView("OVERVIEW");
+            navigateDashboard("OVERVIEW");
           }}>Overview</button>
           <button
             type="button"
@@ -2015,7 +2053,7 @@ function App() {
           ].map(([view, label]) => (
             <button type="button" className={dashboardView === view && !(view === "TENANTS" && formOpen && editingId === null) ? "active" : ""} aria-current={dashboardView === view && !(view === "TENANTS" && formOpen && editingId === null) ? "page" : undefined} key={view} onClick={() => {
               if (formOpen) closeForm();
-              setDashboardView(view);
+              navigateDashboard(view);
               setRentPaymentResident(null);
               setPaymentDraft(null);
               if (view === "TENANTS") {
@@ -2053,11 +2091,11 @@ function App() {
             <span className="stat-icon icon-vacated">↗</span>
             <div><p className="stat-label">Vacated residents</p><strong>{dashboardSummary.vacatedResidents}</strong></div>
           </button>
-          <button type="button" className="stat-card stat-card-button" onClick={() => setDashboardView("BEDS")}>
+          <button type="button" className="stat-card stat-card-button" onClick={() => navigateDashboard("BEDS")}>
             <span className="stat-icon icon-total">▦</span>
             <div><p className="stat-label">Total rooms</p><strong>{dashboardSummary.totalRooms}</strong></div>
           </button>
-          <button type="button" className="stat-card stat-card-button" onClick={() => setDashboardView("BEDS")}>
+          <button type="button" className="stat-card stat-card-button" onClick={() => navigateDashboard("BEDS")}>
             <span className="stat-icon icon-total">▤</span>
             <div><p className="stat-label">Total beds</p><strong>{dashboardSummary.totalBeds}</strong></div>
           </button>
@@ -2524,7 +2562,7 @@ function App() {
                 </div>
                 <button className={dashboardView === "RECORD_PAYMENT" ? "button button-light payment-page-back" : "icon-button"} onClick={() => {
                   setRentPaymentResident(null);
-                  setDashboardView("PAYMENTS");
+                  if (dashboardView === "RECORD_PAYMENT") navigateDashboard("PAYMENTS", true);
                 }} aria-label="Close rent history">{dashboardView === "RECORD_PAYMENT" ? "Back to payments" : "×"}</button>
               </div>
               {error && <div className="alert alert-error dialog-alert" role="alert">{error}</div>}

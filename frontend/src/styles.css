@@ -1107,7 +1107,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .resident-directory-table th { background: #f7f9f7; color: #617168; font-size: 10px; letter-spacing: .6px; }
 .resident-directory-table td { height: 64px; border-bottom-color: #edf1ee; }
 .resident-directory-table tbody tr:hover { background: #fafcfb; }
-.avatar { object-fit: cover; overflow: hidden; border: 1px solid #dce8df; border-radius: 50%; background: #edf5ef; color: var(--green); }
+.avatar { object-fit: cover; object-position: center 30%; overflow: hidden; border: 1px solid #dce8df; border-radius: 50%; background: #edf5ef; color: var(--green); }
 .resident-drawer-avatar { flex-shrink: 0; }
 .resident-drawer, .resident-dialog { border-color: var(--line); border-radius: 13px; box-shadow: 0 24px 80px #12271d30; }
 .rent-month-grid, .room-availability-grid { align-items: stretch; }
